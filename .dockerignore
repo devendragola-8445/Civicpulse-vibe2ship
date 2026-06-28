@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+reports_db.json
+.git
+.gitignore
+.dockerignore
+README.md

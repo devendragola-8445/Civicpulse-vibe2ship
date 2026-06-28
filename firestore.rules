@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened global helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // 3. Validation blueprint for UserActivity
+    function isValidActivity(data) {
+      return data.keys().hasAll(['action', 'details', 'timestamp'])
+        && data.keys().size() == 3
+        && data.action is string && data.action.size() <= 100
+        && data.details is string && data.details.size() <= 4000
+        && data.timestamp is string && data.timestamp.size() <= 50;
+    }
+
+    // 4. Match blocks
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      match /activities/{activityId} {
+        allow read: if isOwner(userId);
+        
+        allow create: if isOwner(userId)
+          && isValidActivity(request.resource.data);
+          
+        // Activities should be immutable once written - no updates or deletes allowed
+        allow update, delete: if false;
+      }
+    }
+  }
+}

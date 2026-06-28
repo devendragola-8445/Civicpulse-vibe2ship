@@ -1,0 +1,31 @@
+{
+  "entities": {
+    "UserActivity": {
+      "title": "UserActivity",
+      "description": "Log of civic actions, AI consultations, and reports triggered by a citizen.",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "description": "The category of activity performed (e.g. AI Consultation, Audio Transcribed)"
+        },
+        "details": {
+          "type": "string",
+          "description": "Detailed text payload summarizing the action outcome"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of when the action occurred"
+        }
+      },
+      "required": ["action", "details", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/activities/{activityId}": {
+      "schema": "UserActivity",
+      "description": "Collection of a user's logged civic dashboard activities."
+    }
+  }
+}

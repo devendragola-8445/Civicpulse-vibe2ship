@@ -1,0 +1,6 @@
+{
+  "name": "CivicHelper",
+  "description": "A premium full-portal civic engagement platform for citizens to report, track, validate, and discuss local infrastructure issues.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
